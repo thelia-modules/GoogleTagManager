@@ -437,8 +437,9 @@ class GoogleTagService
             'ecommerce' => [
                 'transaction_id' => $order->getRef(),
                 'value' => $value,
-                'tax' => self::amount($tax),
-                'shipping' => self::amount($order->getPostage()),
+                // value, tax and shipping are on one basis: value + shipping + tax is what the customer paid
+                'tax' => self::amount($tax + (float) $order->getPostageTax()),
+                'shipping' => self::amount($order->getUntaxedPostage()),
                 'currency' => $currency?->getCode(),
                 'affiliation' => htmlspecialchars(ConfigQuery::read('store_name')),
                 'items' => $this->getOrderProductItems($order, $invoiceAddress->getCountry())

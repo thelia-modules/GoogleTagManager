@@ -76,7 +76,8 @@ the category path (`item_category`, `item_category2`...) and `item_variant` when
 purchase items keep six decimals, so that price times quantity gives back the amount the line was invoiced.
 The `value` of an event is the amount of the cart or of the order before tax and before shipping, discounts
 included, as GA4 expects it: without a discount, it is the sum of `price` times `quantity` of the items. Like the
-`tax` and `shipping` of the purchase, it is rounded to the cent.
+`tax` and `shipping` of the purchase, it is rounded to the cent. On the purchase, `shipping` is the shipping before tax
+and `tax` includes the tax of the shipping, so that `value + shipping + tax` is what the customer paid.
 
 `item_id` is always a string.
 
