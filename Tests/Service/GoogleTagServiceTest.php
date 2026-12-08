@@ -131,6 +131,20 @@ final class GoogleTagServiceTest extends IntegrationTestCase
         self::assertEqualsWithDelta($ecommerce['value'], $sum, 0.001);
     }
 
+    public function testPurchaseShippingAndTaxAreOnTheSameBasisAsTheValue(): void
+    {
+        // A postage of 12.00 tax included, of which 2.00 is VAT.
+        $order = $this->orderOfTwoUnits(null, 'Cider', '12.000000', '2.000000');
+
+        $data = json_decode((string) $this->service->getPurchaseData($order->getId()), true, flags: \JSON_THROW_ON_ERROR);
+
+        $ecommerce = $data['ecommerce'];
+        self::assertEqualsWithDelta(20.0, $ecommerce['value'], 0.001);
+        self::assertEqualsWithDelta(10.0, $ecommerce['shipping'], 0.001);
+        self::assertEqualsWithDelta(6.0, $ecommerce['tax'], 0.001);
+        self::assertEqualsWithDelta(36.0, $ecommerce['value'] + $ecommerce['shipping'] + $ecommerce['tax'], 0.001);
+    }
+
     public function testPurchaseItemIdIsAString(): void
     {
         $order = $this->orderOfTwoUnits();
@@ -190,12 +204,12 @@ final class GoogleTagServiceTest extends IntegrationTestCase
         return $cart;
     }
 
-    private function orderOfTwoUnits(?string $productRef = null, string $title = 'Cider'): Order
+    private function orderOfTwoUnits(?string $productRef = null, string $title = 'Cider', string $postage = '5.000000', string $postageTax = '0.000000'): Order
     {
         $factory = $this->createFixtureFactory();
         $connection = $this->getPropelConnection();
 
-        $order = $factory->order(overrides: ['postage' => '5.000000']);
+        $order = $factory->order(overrides: ['postage' => $postage, 'postageTax' => $postageTax]);
         // The invoice address decides the country the items are reported in.
         $order->getOrderAddressRelatedByInvoiceOrderAddressId()->setCountryId($this->country->getId())->save($connection);
 
